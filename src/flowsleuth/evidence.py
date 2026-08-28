@@ -8,6 +8,9 @@ import re
 
 
 TEXT_SUFFIXES = {".log", ".txt", ".dict", ".json", ""}
+MAX_FILES = 200
+MAX_FILE_BYTES = 2 * 1024 * 1024
+MAX_LINE_CHARS = 20_000
 
 
 @dataclass(frozen=True)
@@ -48,18 +51,29 @@ SIGNAL_PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (
 
 
 def extract_evidence(case_dir: Path) -> list[Evidence]:
+    if not case_dir.is_dir() or case_dir.is_symlink():
+        raise ValueError("case directory must be a real directory, not a symlink")
     evidence: list[Evidence] = []
-    for path in sorted(case_dir.rglob("*")):
+    paths = sorted(case_dir.rglob("*"))
+    if len(paths) > MAX_FILES:
+        raise ValueError(f"case bundle exceeds the {MAX_FILES}-entry safety limit")
+    for path in paths:
+        if path.is_symlink():
+            raise ValueError(f"symlinks are not allowed in case bundles: {path.relative_to(case_dir)}")
         if not path.is_file() or path.name == "case.json":
             continue
         if path.suffix not in TEXT_SUFFIXES and path.name not in {"fvSolution", "fvSchemes", "controlDict"}:
             continue
         relative = path.relative_to(case_dir).as_posix()
+        if path.stat().st_size > MAX_FILE_BYTES:
+            raise ValueError(f"case file exceeds the {MAX_FILE_BYTES}-byte safety limit: {relative}")
         try:
             lines = path.read_text(encoding="utf-8").splitlines()
         except UnicodeDecodeError:
             continue
         for number, text in enumerate(lines, start=1):
+            if len(text) > MAX_LINE_CHARS:
+                raise ValueError(f"line exceeds the {MAX_LINE_CHARS}-character safety limit: {relative}:L{number}")
             signals = tuple(name for name, pattern in SIGNAL_PATTERNS if pattern.search(text))
             if signals:
                 evidence.append(Evidence(f"{relative}:L{number}", relative, number, text.strip(), signals))

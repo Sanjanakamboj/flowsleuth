@@ -76,5 +76,23 @@ ROOT_CAUSES: dict[str, RootCause] = {
 }
 
 
+# Signals that can directly support each diagnosis. Keeping this contract beside
+# the action taxonomy lets the agent and verifier share the same public boundary.
+SUPPORT_SIGNALS: dict[str, tuple[str, ...]] = {
+    "courant_instability": ("high_courant",),
+    "mesh_non_orthogonality": ("non_orthogonal", "mesh_failure"),
+    "boundary_condition_inconsistency": ("reverse_flow", "mass_error"),
+    "turbulence_wall_treatment_mismatch": ("wall_function", "high_y_plus"),
+    "linear_solver_stagnation": ("strict_tolerance", "solver_stalled"),
+    "under_relaxation_instability": ("relaxation_high", "residual_oscillation"),
+    "invalid_thermophysical_state": ("negative_state",),
+    "steady_transient_mismatch": ("steady_solver", "transient_signal"),
+    "initialization_inconsistency": ("dimension_error",),
+    "mass_imbalance": ("mass_error",),
+    "reference_pressure_missing": ("pressure_singular",),
+    "numerical_scheme_overshoot": ("unbounded_scheme", "overshoot"),
+}
+
+
 def known_codes() -> set[str]:
     return set(ROOT_CAUSES)

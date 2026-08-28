@@ -12,16 +12,9 @@ license = {text = "MIT"}
 authors = [{name = "Sanjana Kamboj"}]
 dependencies = []
 
-[project.optional-dependencies]
-dev = ["pytest>=8.0"]
-
 [project.scripts]
 flowsleuth = "flowsleuth.cli:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
-
-[tool.pytest.ini_options]
-addopts = "-q"
-testpaths = ["tests"]
 

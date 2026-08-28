@@ -8,7 +8,7 @@ from pathlib import Path
 from typing import Callable
 
 from .evidence import Evidence, extract_evidence
-from .taxonomy import ROOT_CAUSES
+from .taxonomy import ROOT_CAUSES, SUPPORT_SIGNALS
 from .verifier import Verification, verify
 
 
@@ -50,22 +50,6 @@ RULES: dict[str, HypothesisRule] = {
     "numerical_scheme_overshoot": HypothesisRule(
         {"unbounded_scheme": 5.0, "overshoot": 5.0, "high_courant": 0.25, "floating_point": 0.25}
     ),
-}
-
-
-PREFERRED_SIGNALS: dict[str, tuple[str, ...]] = {
-    "courant_instability": ("high_courant",),
-    "mesh_non_orthogonality": ("non_orthogonal", "mesh_failure"),
-    "boundary_condition_inconsistency": ("reverse_flow", "mass_error"),
-    "turbulence_wall_treatment_mismatch": ("wall_function", "high_y_plus"),
-    "linear_solver_stagnation": ("strict_tolerance", "solver_stalled"),
-    "under_relaxation_instability": ("relaxation_high", "residual_oscillation"),
-    "invalid_thermophysical_state": ("negative_state",),
-    "steady_transient_mismatch": ("steady_solver", "transient_signal"),
-    "initialization_inconsistency": ("dimension_error",),
-    "mass_imbalance": ("mass_error",),
-    "reference_pressure_missing": ("pressure_singular",),
-    "numerical_scheme_overshoot": ("unbounded_scheme", "overshoot"),
 }
 
 
@@ -111,7 +95,7 @@ def rank_hypotheses(evidence: list[Evidence]) -> list[tuple[str, float, list[str
 
 
 def _supporting_evidence(code: str, evidence: list[Evidence]) -> list[Evidence]:
-    preferred = PREFERRED_SIGNALS[code]
+    preferred = SUPPORT_SIGNALS[code]
     selected: list[Evidence] = []
     for signal in preferred:
         matches = [item for item in evidence if signal in item.signals and item not in selected]
@@ -154,7 +138,10 @@ def diagnose(
     trajectory_path: Path | None = None,
     verifier: Callable[[dict[str, object], list[Evidence]], Verification] = verify,
 ) -> dict[str, object]:
-    metadata = json.loads((case_dir / "case.json").read_text(encoding="utf-8"))
+    metadata_path = case_dir / "case.json"
+    if metadata_path.is_symlink():
+        raise ValueError("case metadata cannot be a symlink")
+    metadata = json.loads(metadata_path.read_text(encoding="utf-8"))
     trajectory = Trajectory(str(metadata["case_id"]))
 
     evidence = extract_evidence(case_dir)

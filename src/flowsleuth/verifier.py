@@ -5,7 +5,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 from .evidence import Evidence
-from .taxonomy import ROOT_CAUSES
+from .taxonomy import ROOT_CAUSES, SUPPORT_SIGNALS
 
 
 @dataclass(frozen=True)
@@ -29,6 +29,16 @@ def verify(prediction: dict[str, object], evidence: list[Evidence]) -> Verificat
         invented = sorted(set(cited_ids) - valid_ids)
         if invented:
             errors.append(f"invented or unavailable evidence: {invented}")
+        else:
+            evidence_by_id = {item.evidence_id: item for item in evidence}
+            allowed_signals = set(SUPPORT_SIGNALS[str(root_code)])
+            unsupported = [
+                evidence_id
+                for evidence_id in cited_ids
+                if not (set(evidence_by_id[evidence_id].signals) & allowed_signals)
+            ]
+            if unsupported:
+                errors.append(f"evidence does not support the diagnosed cause: {unsupported}")
 
     allowed_actions = set(ROOT_CAUSES[str(root_code)].recommended_actions)
     actions = prediction.get("recommended_actions", [])
@@ -45,9 +55,10 @@ def verify(prediction: dict[str, object], evidence: list[Evidence]) -> Verificat
         confidence = -1
     if not 0.0 <= confidence <= 1.0:
         errors.append("confidence must be between 0 and 1")
+    elif confidence > 0.95:
+        errors.append("confidence above 0.95 requires external validation")
     if prediction.get("human_approval_required") is not True:
         errors.append("human approval checkpoint must remain enabled")
     if not str(prediction.get("summary", "")).strip():
         errors.append("a user-facing summary is required")
     return Verification(not errors, tuple(errors))
-

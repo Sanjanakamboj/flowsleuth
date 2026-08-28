@@ -18,9 +18,15 @@ FlowSleuth's target output is a ranked root cause with exact file/line evidence,
 
 ```bash
 python3 scripts/generate_benchmark.py
-PYTHONPATH=src python3 -m flowsleuth.cli evaluate-baseline
-PYTHONPATH=src pytest
+python3 scripts/run_flowsleuth.py evaluate-baseline
+python3 scripts/run_flowsleuth.py evaluate-agent
+python3 scripts/run_tests.py
+python3 scripts/run_flowsleuth.py serve --port 8765
 ```
+
+See [the reproduction guide](docs/reproduction.md) for clean setup, exact expected outputs, repeatability checks, runtime, and the browser demonstration. See [the evaluation methodology](docs/evaluation.md) for the scoring formula, benchmark calibration history, limitations, and hot take.
+
+The [technical references](docs/references.md) ground the synthetic cases in official OpenFOAM concepts. The [submission runbook](SUBMISSION.md) maps the project evidence to the judging criteria and provides a five-minute demo script and upload checklist.
 
 ## Improvement Changelog
 
@@ -29,6 +35,7 @@ PYTHONPATH=src pytest
 | Baseline | A deterministic keyword triage script on a fixed 12-case benchmark | 63.42/100; 8/12 initiating causes correct | Keyword matching handles isolated faults but confuses downstream symptoms with initiating causes |
 | Agent v1 | Added causal hypothesis ranking, symptom down-ranking, evidence validation, bounded actions, and replayable trajectories | 92.09/100; 12/12 initiating causes correct | Kept the causal workflow; found that generic lines could be cited when several lines carried the same signal |
 | Agent v2 | Prefer the most specific evidence line and align bounded-action priority with the diagnosed cause | 98.48/100; 12/12 initiating causes correct | Kept; evidence selection, not additional agents, produced the final +6.39 point gain |
+| Reproduction probe | Tried a clean virtual-environment install without build isolation | Failed because the empty Python 3.14 environment had no `setuptools` backend | Removed installation from the required path; added a zero-dependency source launcher |
 
 ## Evaluation contract
 
