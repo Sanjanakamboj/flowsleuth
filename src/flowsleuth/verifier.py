@@ -5,6 +5,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 from .evidence import Evidence
+from .reasoning import abstention_is_required, diagnosis_is_supported
 from .taxonomy import ROOT_CAUSES, SUPPORT_SIGNALS
 
 
@@ -23,7 +24,16 @@ def verify(prediction: dict[str, object], evidence: list[Evidence]) -> Verificat
 
     valid_ids = {item.evidence_id for item in evidence}
     cited_ids = prediction.get("evidence_ids", [])
-    if not isinstance(cited_ids, list) or not cited_ids:
+    is_abstention = root_code == "insufficient_evidence"
+    if is_abstention and not abstention_is_required(evidence):
+        errors.append("abstention is not supported because one causal hypothesis clears the decision threshold")
+    elif not is_abstention and not diagnosis_is_supported(str(root_code), evidence):
+        errors.append("diagnosed cause is not the independently verified causal winner")
+    if not isinstance(cited_ids, list):
+        errors.append("evidence citations must be a list")
+    elif is_abstention and cited_ids:
+        errors.append("an insufficient-evidence result must not cite causal evidence")
+    elif not is_abstention and not cited_ids:
         errors.append("at least one evidence citation is required")
     else:
         invented = sorted(set(cited_ids) - valid_ids)
@@ -57,6 +67,8 @@ def verify(prediction: dict[str, object], evidence: list[Evidence]) -> Verificat
         errors.append("confidence must be between 0 and 1")
     elif confidence > 0.95:
         errors.append("confidence above 0.95 requires external validation")
+    elif is_abstention and confidence != 0.0:
+        errors.append("an insufficient-evidence result must have zero diagnostic confidence")
     if prediction.get("human_approval_required") is not True:
         errors.append("human approval checkpoint must remain enabled")
     if not str(prediction.get("summary", "")).strip():

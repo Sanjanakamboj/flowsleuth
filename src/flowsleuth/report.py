@@ -13,6 +13,8 @@ def render_markdown(case_dir: Path, prediction: dict[str, object]) -> str:
     for evidence_id in prediction["evidence_ids"]:
         item = evidence_by_id[str(evidence_id)]
         evidence_lines.append(f"- `{item.evidence_id}` - {item.text}")
+    if not evidence_lines:
+        evidence_lines.append("- No causal evidence met the diagnostic threshold.")
     actions = [f"{index}. `{action}`" for index, action in enumerate(prediction["recommended_actions"], 1)]
     alternatives = prediction.get("alternatives_considered", [])
     alternative_text = ", ".join(f"`{value}`" for value in alternatives) or "None with material support"
@@ -42,4 +44,3 @@ def render_markdown(case_dir: Path, prediction: dict[str, object]) -> str:
             "",
         ]
     )
-

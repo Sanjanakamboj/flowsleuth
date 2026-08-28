@@ -14,6 +14,8 @@ A CFD engineer often has to cross-reference solver logs, numerical controls, mes
 
 FlowSleuth's target output is a ranked root cause with exact file/line evidence, a bounded remediation plan, uncertainty, and an explicit human approval point before any case is changed or rerun.
 
+The browser cockpit can analyze the included benchmark cases or a user-selected local case folder. Uploaded files are read into an isolated temporary copy, are never modified, and are deleted after the response. If the available signals are weak or ambiguous, FlowSleuth returns `insufficient_evidence` instead of forcing a diagnosis.
+
 ## Development commands
 
 ```bash
@@ -36,6 +38,7 @@ The [technical references](docs/references.md) ground the synthetic cases in off
 | Agent v1 | Added causal hypothesis ranking, symptom down-ranking, evidence validation, bounded actions, and replayable trajectories | 92.09/100; 12/12 initiating causes correct | Kept the causal workflow; found that generic lines could be cited when several lines carried the same signal |
 | Agent v2 | Prefer the most specific evidence line and align bounded-action priority with the diagnosed cause | 98.48/100; 12/12 initiating causes correct | Kept; evidence selection, not additional agents, produced the final +6.39 point gain |
 | Reproduction probe | Tried a clean virtual-environment install without build isolation | Failed because the empty Python 3.14 environment had no `setuptools` backend | Removed installation from the required path; added a zero-dependency source launcher |
+| Unfamiliar-input hardening | Added local folder ingestion and tested weak, unsafe, and path-traversal inputs | Supported uploads diagnose correctly; weak inputs abstain; traversal returns HTTP 400 | Kept; benchmark scores remain locked while real inputs gain an explicit safety boundary |
 
 ## Evaluation contract
 

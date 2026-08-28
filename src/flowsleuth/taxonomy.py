@@ -73,6 +73,11 @@ ROOT_CAUSES: dict[str, RootCause] = {
         "An unbounded convection scheme creates non-physical field overshoots",
         ("use_bounded_scheme", "inspect_gradient_quality", "reduce_time_step"),
     ),
+    "insufficient_evidence": RootCause(
+        "insufficient_evidence",
+        "The available files do not support a safe root-cause diagnosis",
+        ("collect_full_solver_log", "inspect_case_configuration"),
+    ),
 }
 
 
@@ -91,6 +96,7 @@ SUPPORT_SIGNALS: dict[str, tuple[str, ...]] = {
     "mass_imbalance": ("mass_error",),
     "reference_pressure_missing": ("pressure_singular",),
     "numerical_scheme_overshoot": ("unbounded_scheme", "overshoot"),
+    "insufficient_evidence": (),
 }
 
 

@@ -38,7 +38,7 @@ The final improvement is +35.06 points. Agent v1 established that causal ranking
 ## Limitations
 
 - Cases are synthetic and created by the project author; independent CFD review is still needed.
-- The taxonomy is intentionally narrow and should abstain on unknown real-world failure families in a future version.
+- The taxonomy is intentionally narrow. The unfamiliar-input path abstains when the strongest hypothesis is weak or insufficiently separated; the fixed benchmark does not yet score abstention quality.
 - The metric tests diagnosis quality, citations, actions, and calibration. It does not yet measure hours saved in a production engineering team.
 - Pattern extraction currently targets OpenFOAM-style text. Other solvers need explicit adapters.
 

@@ -72,6 +72,8 @@ python scripts/run_flowsleuth.py serve --port 8765
 
 Open `http://127.0.0.1:8765`, keep the preselected cascade case, and select **Run diagnostic**. The page should display the 63.42 baseline, 98.48 agent score, exact cited evidence, bounded actions, a human-approval warning, and the five-stage trajectory.
 
+To exercise unfamiliar-input handling, select a local case folder in the sidebar and run the diagnostic. The demo accepts at most 40 files and 450 KB from the browser. It analyzes an isolated temporary text copy, deletes that copy after returning the result, and leaves the original folder untouched. A folder without a supported causal signal should return `insufficient_evidence` with zero diagnostic confidence and evidence-collection actions.
+
 ## Approximate runtime
 
 On the measured laptop, each complete 12-case evaluation and the unit suite complete in substantially less than one second. Browser startup time is not part of the diagnostic runtime. Re-measure on the judge's machine rather than relying on this hardware-specific observation.

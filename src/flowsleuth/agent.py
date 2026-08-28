@@ -7,50 +7,10 @@ import json
 from pathlib import Path
 from typing import Callable
 
-from .evidence import Evidence, extract_evidence
+from .evidence import MAX_FILE_BYTES, Evidence, extract_evidence
+from .reasoning import MIN_DIAGNOSTIC_MARGIN, MIN_DIAGNOSTIC_SCORE, rank_hypotheses
 from .taxonomy import ROOT_CAUSES, SUPPORT_SIGNALS
 from .verifier import Verification, verify
-
-
-@dataclass(frozen=True)
-class HypothesisRule:
-    positive: dict[str, float]
-    symptom_if: dict[str, tuple[str, ...]] = field(default_factory=dict)
-
-
-RULES: dict[str, HypothesisRule] = {
-    "courant_instability": HypothesisRule(
-        {"high_courant": 4.0, "floating_point": 0.5},
-        {"high_courant": ("reverse_flow", "negative_state", "unbounded_scheme", "overshoot")},
-    ),
-    "mesh_non_orthogonality": HypothesisRule(
-        {"non_orthogonal": 5.0, "mesh_failure": 4.0, "solver_stalled": 0.5}
-    ),
-    "boundary_condition_inconsistency": HypothesisRule(
-        {"reverse_flow": 5.0, "mass_error": 2.5, "high_courant": 0.5}
-    ),
-    "turbulence_wall_treatment_mismatch": HypothesisRule(
-        {"wall_function": 3.0, "high_y_plus": 5.0}
-    ),
-    "linear_solver_stagnation": HypothesisRule(
-        {"strict_tolerance": 5.0, "solver_stalled": 3.0, "residual_oscillation": 0.25}
-    ),
-    "under_relaxation_instability": HypothesisRule(
-        {"relaxation_high": 4.0, "residual_oscillation": 3.0}
-    ),
-    "invalid_thermophysical_state": HypothesisRule(
-        {"negative_state": 7.0, "floating_point": 0.5, "high_courant": 0.25}
-    ),
-    "steady_transient_mismatch": HypothesisRule(
-        {"steady_solver": 3.5, "transient_signal": 4.0, "residual_oscillation": 0.5}
-    ),
-    "initialization_inconsistency": HypothesisRule({"dimension_error": 7.0}),
-    "mass_imbalance": HypothesisRule({"mass_error": 5.0, "reverse_flow": 0.5}),
-    "reference_pressure_missing": HypothesisRule({"pressure_singular": 7.0}),
-    "numerical_scheme_overshoot": HypothesisRule(
-        {"unbounded_scheme": 5.0, "overshoot": 5.0, "high_courant": 0.25, "floating_point": 0.25}
-    ),
-}
 
 
 @dataclass
@@ -67,31 +27,6 @@ class Trajectory:
             "\n".join(json.dumps(event, sort_keys=True) for event in self.events) + "\n",
             encoding="utf-8",
         )
-
-
-def _signal_inventory(evidence: list[Evidence]) -> set[str]:
-    return {signal for item in evidence for signal in item.signals}
-
-
-def rank_hypotheses(evidence: list[Evidence]) -> list[tuple[str, float, list[str]]]:
-    inventory = _signal_inventory(evidence)
-    ranked: list[tuple[str, float, list[str]]] = []
-    for code, rule in RULES.items():
-        score = 0.0
-        notes: list[str] = []
-        for signal, weight in rule.positive.items():
-            if signal not in inventory:
-                continue
-            blockers = rule.symptom_if.get(signal, ())
-            active_blockers = [blocker for blocker in blockers if blocker in inventory]
-            if active_blockers:
-                score -= weight
-                notes.append(f"{signal} treated as symptom because {','.join(active_blockers)} is present")
-            else:
-                score += weight
-                notes.append(f"{signal} supports hypothesis (+{weight:g})")
-        ranked.append((code, score, notes))
-    return sorted(ranked, key=lambda item: (-item[1], item[0]))
 
 
 def _supporting_evidence(code: str, evidence: list[Evidence]) -> list[Evidence]:
@@ -132,17 +67,42 @@ def _candidate(code: str, ranking: list[tuple[str, float, list[str]]], evidence:
     }
 
 
+def _abstention(ranking: list[tuple[str, float, list[str]]]) -> dict[str, object]:
+    alternatives = [item[0] for item in ranking[:3] if item[1] > 0]
+    root = ROOT_CAUSES["insufficient_evidence"]
+    return {
+        "root_cause": root.code,
+        "title": root.title,
+        "confidence": 0.0,
+        "evidence_ids": [],
+        "recommended_actions": list(root.recommended_actions),
+        "alternatives_considered": alternatives,
+        "summary": (
+            "FlowSleuth abstained because the supported hypotheses were too weak or too close "
+            "to distinguish safely. Collect more solver and configuration evidence before acting."
+        ),
+        "human_approval_required": True,
+    }
+
+
 def diagnose(
     case_dir: Path,
     *,
     trajectory_path: Path | None = None,
     verifier: Callable[[dict[str, object], list[Evidence]], Verification] = verify,
 ) -> dict[str, object]:
+    if not case_dir.is_dir() or case_dir.is_symlink():
+        raise ValueError("case directory must be a real directory, not a symlink")
     metadata_path = case_dir / "case.json"
-    if metadata_path.is_symlink():
-        raise ValueError("case metadata cannot be a symlink")
+    if not metadata_path.is_file() or metadata_path.is_symlink():
+        raise ValueError("case metadata must be a real file, not a symlink")
+    if metadata_path.stat().st_size > MAX_FILE_BYTES:
+        raise ValueError("case metadata exceeds the input safety limit")
     metadata = json.loads(metadata_path.read_text(encoding="utf-8"))
-    trajectory = Trajectory(str(metadata["case_id"]))
+    case_id = metadata.get("case_id")
+    if not isinstance(case_id, str) or not case_id or len(case_id) > 200:
+        raise ValueError("case metadata must contain a bounded string case_id")
+    trajectory = Trajectory(case_id)
 
     evidence = extract_evidence(case_dir)
     trajectory.record(
@@ -162,12 +122,17 @@ def diagnose(
         },
     )
 
-    prediction = _candidate(ranking[0][0], ranking, evidence)
+    top_score = ranking[0][1]
+    margin = top_score - ranking[1][1]
+    if top_score < MIN_DIAGNOSTIC_SCORE or margin < MIN_DIAGNOSTIC_MARGIN:
+        prediction = _abstention(ranking)
+    else:
+        prediction = _candidate(ranking[0][0], ranking, evidence)
     trajectory.record("agent:candidate", {"prediction": prediction})
     result = verifier(prediction, evidence)
     trajectory.record("tool:verification", {"accepted": result.accepted, "errors": list(result.errors)})
 
-    if not result.accepted:
+    if not result.accepted and prediction["root_cause"] != "insufficient_evidence":
         trajectory.record("agent:feedback_retry", {"feedback": list(result.errors)})
         prediction = _candidate(ranking[1][0], ranking[1:] + ranking[:1], evidence)
         result = verifier(prediction, evidence)
