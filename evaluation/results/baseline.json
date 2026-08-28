@@ -1,7 +1,7 @@
 {
   "metric": "mean evidence-bound diagnostic score (0-100)",
   "case_count": 12,
-  "mean_score": 62.17,
+  "mean_score": 63.42,
   "scores": [
     {
       "case_id": "case-01-courant",
@@ -15,9 +15,9 @@
       "case_id": "case-02-mesh",
       "diagnosis": 50.0,
       "evidence": 25.0,
-      "remediation": 7.5,
+      "remediation": 15.0,
       "calibration": 5.5,
-      "total": 88.0
+      "total": 95.5
     },
     {
       "case_id": "case-03-boundaries",
@@ -47,9 +47,9 @@
       "case_id": "case-06-relaxation",
       "diagnosis": 50.0,
       "evidence": 12.5,
-      "remediation": 7.5,
+      "remediation": 15.0,
       "calibration": 8.5,
-      "total": 78.5
+      "total": 86.0
     },
     {
       "case_id": "case-07-thermo",
@@ -125,7 +125,7 @@
       ],
       "recommended_actions": [
         "repair_mesh",
-        "increase_non_orthogonal_correctors"
+        "rerun_mesh_checks"
       ],
       "summary": "Baseline keyword triage selected excessive mesh non-orthogonality destabilizes the discretization.",
       "human_approval_required": true
@@ -169,7 +169,7 @@
       ],
       "recommended_actions": [
         "lower_relaxation_factors",
-        "ramp_operating_conditions"
+        "monitor_residual_trends"
       ],
       "summary": "Baseline keyword triage selected aggressive under-relaxation causes nonlinear oscillation.",
       "human_approval_required": true
@@ -184,7 +184,7 @@
       ],
       "recommended_actions": [
         "lower_relaxation_factors",
-        "ramp_operating_conditions"
+        "monitor_residual_trends"
       ],
       "summary": "Baseline keyword triage selected aggressive under-relaxation causes nonlinear oscillation.",
       "human_approval_required": true

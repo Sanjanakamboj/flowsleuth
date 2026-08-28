@@ -6,7 +6,7 @@ This repository was initialized after the micro1 Agentic Workflows Hackathon kic
 
 ## Status
 
-The fixed 12-case benchmark and deterministic baseline are complete. The baseline scores **62.17/100**. The advanced agent workflow will be evaluated against the same generated case files, labels, and scoring function.
+The fixed 12-case benchmark and deterministic baseline are complete. The baseline scores **63.42/100**. The verified causal agent scores **98.48/100** against the same generated case files, labels, and scoring function: a **+35.06 point** improvement.
 
 ## Intended user and bottleneck
 
@@ -26,7 +26,9 @@ PYTHONPATH=src pytest
 
 | Stage | What we tried and why | Evidence | Decision / learning |
 |---|---|---|---|
-| Baseline | A deterministic keyword triage script on a fixed 12-case benchmark | 62.17/100; 8/12 initiating causes correct | Keyword matching handles isolated faults but confuses downstream symptoms with initiating causes |
+| Baseline | A deterministic keyword triage script on a fixed 12-case benchmark | 63.42/100; 8/12 initiating causes correct | Keyword matching handles isolated faults but confuses downstream symptoms with initiating causes |
+| Agent v1 | Added causal hypothesis ranking, symptom down-ranking, evidence validation, bounded actions, and replayable trajectories | 92.09/100; 12/12 initiating causes correct | Kept the causal workflow; found that generic lines could be cited when several lines carried the same signal |
+| Agent v2 | Prefer the most specific evidence line and align bounded-action priority with the diagnosed cause | 98.48/100; 12/12 initiating causes correct | Kept; evidence selection, not additional agents, produced the final +6.39 point gain |
 
 ## Evaluation contract
 
@@ -38,4 +40,3 @@ The benchmark uses 12 synthetic OpenFOAM-style cases with no private data. The p
 - Confidence calibration: 10 points
 
 Ground truth is stored outside each case directory. A model receives only the case bundle, taxonomy, and extracted evidence; it never receives labels. Case 12 deliberately tests causal ordering: an unbounded convection scheme causes an overshoot and only then a Courant-number cascade.
-

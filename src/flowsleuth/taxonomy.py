@@ -21,7 +21,7 @@ ROOT_CAUSES: dict[str, RootCause] = {
     "mesh_non_orthogonality": RootCause(
         "mesh_non_orthogonality",
         "Excessive mesh non-orthogonality destabilizes the discretization",
-        ("repair_mesh", "increase_non_orthogonal_correctors", "rerun_mesh_checks"),
+        ("repair_mesh", "rerun_mesh_checks", "increase_non_orthogonal_correctors"),
     ),
     "boundary_condition_inconsistency": RootCause(
         "boundary_condition_inconsistency",
@@ -41,7 +41,7 @@ ROOT_CAUSES: dict[str, RootCause] = {
     "under_relaxation_instability": RootCause(
         "under_relaxation_instability",
         "Aggressive under-relaxation causes nonlinear oscillation",
-        ("lower_relaxation_factors", "ramp_operating_conditions", "monitor_residual_trends"),
+        ("lower_relaxation_factors", "monitor_residual_trends", "ramp_operating_conditions"),
     ),
     "invalid_thermophysical_state": RootCause(
         "invalid_thermophysical_state",
@@ -71,11 +71,10 @@ ROOT_CAUSES: dict[str, RootCause] = {
     "numerical_scheme_overshoot": RootCause(
         "numerical_scheme_overshoot",
         "An unbounded convection scheme creates non-physical field overshoots",
-        ("use_bounded_scheme", "reduce_time_step", "inspect_gradient_quality"),
+        ("use_bounded_scheme", "inspect_gradient_quality", "reduce_time_step"),
     ),
 }
 
 
 def known_codes() -> set[str]:
     return set(ROOT_CAUSES)
-
