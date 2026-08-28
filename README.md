@@ -20,6 +20,7 @@ The browser cockpit can analyze the included benchmark cases or a user-selected 
 
 ```bash
 python3 scripts/generate_benchmark.py
+python3 scripts/demo_summary.py
 python3 scripts/run_flowsleuth.py evaluate-baseline
 python3 scripts/run_flowsleuth.py evaluate-agent
 python3 scripts/run_tests.py
@@ -29,6 +30,8 @@ python3 scripts/run_flowsleuth.py serve --port 8765
 See [the reproduction guide](docs/reproduction.md) for clean setup, exact expected outputs, repeatability checks, runtime, and the browser demonstration. See [the evaluation methodology](docs/evaluation.md) for the scoring formula, benchmark calibration history, limitations, and hot take.
 
 The [technical references](docs/references.md) ground the synthetic cases in official OpenFOAM concepts. The [submission runbook](SUBMISSION.md) maps the project evidence to the judging criteria and provides a five-minute demo script and upload checklist.
+
+For a concise judge-facing recomputation of the headline result and challenging case, run `python3 scripts/demo_summary.py`.
 
 ## Improvement Changelog
 

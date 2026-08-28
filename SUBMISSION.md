@@ -40,7 +40,7 @@ Walk through the five visible stages: evidence extraction, hypothesis ranking, c
 
 ### 3:20-4:15 — Improvement evidence
 
-Show the result table:
+Run `python3 scripts/demo_summary.py`, then show the result table:
 
 - Baseline: 63.42, 8/12 correct causes
 - Agent v1: 92.09, 12/12
@@ -62,6 +62,10 @@ Run the tests or show their output, then show `evaluation/results/repeatability.
 - [ ] Add the repository and video URLs to the HackerEarth submission form.
 - [ ] Re-check the live deadline and submit early enough to recover from upload issues.
 - [ ] Confirm the submission is visible and downloadable from a signed-out browser.
+
+## Live HackerEarth form
+
+The current submission dialog contains four required fields: title, rich-text description, video URL, and a source-code file upload with a 50 MB maximum. Use `docs/submission-copy.md` for the prepared title and description. Put the public repository link inside the description because the form does not expose a separate repository field.
 
 ## Claims we should not make yet
 
