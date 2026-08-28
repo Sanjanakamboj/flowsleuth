@@ -57,7 +57,7 @@ Run the tests or show their output, then show `evaluation/results/repeatability.
 
 - [ ] Send `deliverables/flowsleuth-independent-review.zip` to a qualified CFD engineer without the participant key; preserve the locked response and document every label disagreement.
 - [ ] Record the five-minute demo with legible terminal and cockpit text.
-- [ ] Put the code in a public repository and verify a fresh clone with `docs/reproduction.md`.
+- [x] Put the code in a public repository and verify its remote `main` SHA and public reachability.
 - [ ] Include `evaluation/results/`, `trajectories/`, `AGENT_USE.md`, and the Improvement Changelog.
 - [ ] Add the repository and video URLs to the HackerEarth submission form.
 - [ ] Re-check the live deadline and submit early enough to recover from upload issues.

@@ -1,6 +1,6 @@
 # HackerEarth submission copy
 
-Replace the two bracketed URLs only after the public repository and video are available.
+Replace the remaining bracketed video URL only after the recording is published.
 
 ## Title
 
@@ -28,7 +28,7 @@ The challenging cascade case contains high Courant numbers and a final floating-
 
 The submission includes the complete source, fixed benchmark and labels, deterministic scorer, baseline, agent v1/v2 trajectories, development trajectory, adversarial regression suite, repeatability evidence, clean-environment reproduction commands, technical references, Improvement Changelog, and an independent CFD review protocol. Independent reviewer results will be reported exactly as returned and are not claimed until complete.
 
-Repository: [REPOSITORY_URL]
+Repository: https://github.com/Sanjanakamboj/flowsleuth
 
 Reproduction starts with: `python3 scripts/demo_summary.py`
 
