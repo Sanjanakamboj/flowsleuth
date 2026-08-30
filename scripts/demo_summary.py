@@ -13,6 +13,7 @@ sys.path.insert(0, str(ROOT / "src"))
 from flowsleuth.agent import diagnose as agent_diagnose  # noqa: E402
 from flowsleuth.baseline import diagnose as baseline_diagnose  # noqa: E402
 from flowsleuth.evaluation import evaluate  # noqa: E402
+from flowsleuth.external_review import evaluate_external_review  # noqa: E402
 
 
 def correct_count(result: dict[str, object]) -> int:
@@ -31,12 +32,29 @@ def main() -> int:
     agent_cascade = agent_diagnose(cascade)
     baseline_score = float(baseline["mean_score"])
     agent_score = float(agent["mean_score"])
+    review_dir = ROOT / "evaluation" / "external-review" / "reviewer-01"
+    external_review = evaluate_external_review(
+        review_dir / "review-form.csv",
+        review_dir / "post-review-mapping.json",
+        benchmark,
+        ROOT / "evaluation" / "results" / "agent-v2.json",
+        reviewer_id="reviewer-01",
+    )
 
     print("FlowSleuth reproducible judge proof")
     print(f"Fixed benchmark:       {agent['case_count']} cases")
     print(f"Keyword baseline:      {baseline_score:.2f}/100 ({correct_count(baseline)}/12 causes)")
     print(f"Verified agent:        {agent_score:.2f}/100 ({correct_count(agent)}/12 causes)")
     print(f"Measured improvement:  +{agent_score - baseline_score:.2f} points")
+    truth_agreement = external_review["root_cause_agreement_with_sealed_truth"]
+    citations = external_review["citation_address_validity"]
+    minimum_evidence = external_review["sealed_minimum_evidence_coverage"]
+    print(
+        "Locked CFD review:    "
+        f"{truth_agreement['count']}/{truth_agreement['total']} causes; "
+        f"{citations['count']}/{citations['total']} citation addresses valid; "
+        f"{minimum_evidence['count']}/{minimum_evidence['total']} minimum evidence lines covered"
+    )
     print("")
     print("Challenging cascade case")
     print(f"Baseline follows symptom: {baseline_cascade['root_cause']}")

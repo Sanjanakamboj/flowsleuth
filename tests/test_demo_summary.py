@@ -16,5 +16,6 @@ class DemoSummaryTests(unittest.TestCase):
         self.assertIn("63.42/100 (8/12 causes)", result.stdout)
         self.assertIn("98.48/100 (12/12 causes)", result.stdout)
         self.assertIn("+35.06 points", result.stdout)
+        self.assertIn("12/12 causes; 41/42 citation addresses valid", result.stdout)
         self.assertIn("numerical_scheme_overshoot", result.stdout)
         self.assertNotIn("Traceback", result.stderr)

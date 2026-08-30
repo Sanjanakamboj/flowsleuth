@@ -6,7 +6,7 @@ This repository was initialized after the micro1 Agentic Workflows Hackathon kic
 
 ## Status
 
-The fixed 12-case benchmark and deterministic baseline are complete. The baseline scores **63.42/100**. The verified causal agent scores **98.48/100** against the same generated case files, labels, and scoring function: a **+35.06 point** improvement.
+The fixed 12-case benchmark and deterministic baseline are complete. The baseline scores **63.42/100**. The verified causal agent scores **98.48/100** against the same generated case files, labels, and scoring function: a **+35.06 point** improvement. In a locked label-blind review, a CFD reviewer independently selected the same initiating cause as the sealed label and FlowSleuth on **12/12** cases. This validates the author-created labels, not production performance or coverage beyond the synthetic benchmark.
 
 ## Intended user and bottleneck
 
@@ -42,6 +42,7 @@ For a concise judge-facing recomputation of the headline result and challenging 
 | Agent v2 | Prefer the most specific evidence line and align bounded-action priority with the diagnosed cause | 98.48/100; 12/12 initiating causes correct | Kept; evidence selection, not additional agents, produced the final +6.39 point gain |
 | Reproduction probe | Tried a clean virtual-environment install without build isolation | Failed because the empty Python 3.14 environment had no `setuptools` backend | Removed installation from the required path; added a zero-dependency source launcher |
 | Unfamiliar-input hardening | Added local folder ingestion and tested weak, unsafe, and path-traversal inputs | Supported uploads diagnose correctly; weak inputs abstain; traversal returns HTTP 400 | Kept; benchmark scores remain locked while real inputs gain an explicit safety boundary |
+| Locked external CFD review | Sent a neutralized packet without labels, participant mapping, repository, or FlowSleuth output | 12/12 root-cause agreement; all 21 sealed minimum evidence lines covered; 41/42 expanded citation addresses valid | Kept the sealed labels unchanged; recorded the one invalid extra line citation instead of silently correcting the returned form |
 
 ## Evaluation contract
 

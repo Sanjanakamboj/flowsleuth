@@ -23,10 +23,11 @@ We fixed a 12-case synthetic CFD benchmark and keyword baseline before implement
 - Measured improvement: +35.06 points
 - Reproducibility: five repeated runs produce one identical digest per workflow
 - Runtime cost: zero API cost; Python standard library only
+- Locked CFD review: 12/12 root-cause agreement with sealed truth and FlowSleuth; all 21 sealed minimum evidence lines covered
 
 The challenging cascade case contains high Courant numbers and a final floating-point exception. The baseline follows that downstream symptom. FlowSleuth instead cites `system/fvSchemes:L3` and `solver.log:L5` to identify an unbounded convection scheme as the initiating overshoot source.
 
-The submission includes the complete source, fixed benchmark and labels, deterministic scorer, baseline, agent v1/v2 trajectories, development trajectory, adversarial regression suite, repeatability evidence, clean-environment reproduction commands, technical references, Improvement Changelog, and an independent CFD review protocol. Independent reviewer results will be reported exactly as returned and are not claimed until complete.
+The submission includes the complete source, fixed benchmark and labels, deterministic scorer, baseline, agent v1/v2 trajectories, development trajectory, adversarial regression suite, repeatability evidence, clean-environment reproduction commands, technical references, Improvement Changelog, and the locked external review record. Reviewer 01 independently assessed the neutralized cases without running FlowSleuth or consulting its labels or outputs. The post-return comparison found 12/12 root-cause agreement with both sealed truth and FlowSleuth. One invalid extra line address in the returned form is disclosed; the sealed labels were not changed. This is a review of the author-created synthetic benchmark, not production validation.
 
 Repository: https://github.com/Sanjanakamboj/flowsleuth
 

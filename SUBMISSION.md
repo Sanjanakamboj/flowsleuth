@@ -10,6 +10,7 @@ FlowSleuth helps CFD engineers find the initiating cause of a failed run instead
 - **Agent engineering:** evidence extraction, causal hypothesis ranking, deterministic verification, one bounded retry, and replayable JSONL trajectories.
 - **End to end:** a local browser cockpit runs a complete diagnosis without an API key, network service, solver, or private data.
 - **Measured improvement:** the same 12 cases and scorer give the keyword baseline 63.42 and the verified agent 98.48, a +35.06-point gain.
+- **Locked CFD review:** a label-blind reviewer independently selected the same initiating cause as sealed truth and FlowSleuth on 12/12 cases; the one invalid extra line citation is disclosed.
 - **Reproducibility:** standard-library Python, clean-environment commands, an adversarial regression suite, five-run digest equality, fixed labels, and checked-in outputs.
 - **Responsible boundary:** read-only input, immutable evidence IDs, action allowlist, confidence guard, and mandatory qualified-human approval.
 
@@ -51,11 +52,11 @@ Explain the honest learning: the final gain came from better evidence specificit
 
 ### 4:15-5:00 — Reproduction and close
 
-Run the tests or show their output, then show `evaluation/results/repeatability.json`. Close with the limitation that the cases are synthetic and independently authored CFD cases are the next validation step.
+Run the tests or show their output, then briefly show `evaluation/external-review/reviewer-01/result.json`: 12/12 root-cause agreement, all 21 minimum evidence lines covered, and one disclosed invalid extra citation. Close with the limitation that the cases are synthetic and independently authored CFD cases remain the next validation step.
 
 ## Final pre-upload checklist
 
-- [ ] Send `deliverables/flowsleuth-independent-review.zip` to a qualified CFD engineer without the participant key; preserve the locked response and document every label disagreement.
+- [x] Send `deliverables/flowsleuth-independent-review.zip` to a qualified CFD engineer without the participant key; preserve the locked response and document every label or citation disagreement.
 - [ ] Record the five-minute demo with legible terminal and cockpit text.
 - [x] Put the code in a public repository and verify its remote `main` SHA and public reachability.
 - [ ] Include `evaluation/results/`, `trajectories/`, `AGENT_USE.md`, and the Improvement Changelog.
@@ -73,3 +74,4 @@ The current submission dialog contains four required fields: title, rich-text de
 - Do not claim an LLM is required; the submitted agent is deterministic by design.
 - Do not claim time savings until measured with external engineers.
 - Do not call the synthetic benchmark independent validation.
+- Describe the returned work as a label-blind review of the fixed synthetic benchmark, not production validation.

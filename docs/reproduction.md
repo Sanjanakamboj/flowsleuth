@@ -37,6 +37,7 @@ Expected primary results:
 - Baseline: `63.42`
 - Agent: `98.48`
 - Improvement: `+35.06`
+- Locked CFD review: `12/12` initiating-cause agreement, `41/42` citation addresses valid, and `21/21` sealed minimum evidence lines covered
 
 Run five identical repetitions:
 

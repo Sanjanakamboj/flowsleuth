@@ -35,9 +35,21 @@ No ground-truth diagnosis was changed after the agent implementation began. Ever
 
 The final improvement is +35.06 points. Agent v1 established that causal ranking recovered all four baseline failures. V2 changed evidence selection, not the diagnosis rules: choosing the most specific line and prioritizing the action tied to the cause added 6.39 points. The final verifier also rejects citations that exist but carry no signal supporting the diagnosed cause, and caps unexternally-validated confidence at 0.95.
 
+## Locked external CFD review
+
+On 30 August 2026, Reviewer 01 returned all 12 rows from the neutralized review packet and declared that they had not run FlowSleuth or consulted the labels, result files, trajectories, or participant-only mapping. The post-return comparison found:
+
+- 12/12 initiating-cause agreement with the sealed benchmark labels
+- 12/12 initiating-cause agreement with FlowSleuth
+- 12/12 cases marked sufficient, with mean reviewer confidence 0.9767
+- all 21 sealed minimum evidence lines covered
+- 41/42 expanded citation addresses valid
+
+The sole address discrepancy is an extra `system/fvSolution:L2` citation in the pressure-reference case; that file has only one line. The same row still cites both required and valid solver-log lines, so this does not alter its diagnosis agreement or minimum-evidence coverage. The locked form is preserved unchanged in normalized CSV form, and `evaluation/external-review/reviewer-01/result.json` records the discrepancy. Exact returned files are retained privately because their document metadata contains the reviewer's full identity.
+
 ## Limitations
 
-- Cases are synthetic and created by the project author; independent CFD review is still needed.
+- Cases are synthetic and created by the project author. The completed label-blind review validates these labels, but independently authored cases are still needed to test external validity.
 - The taxonomy is intentionally narrow. The unfamiliar-input path abstains when the strongest hypothesis is weak or insufficiently separated; the fixed benchmark does not yet score abstention quality.
 - The metric tests diagnosis quality, citations, actions, and calibration. It does not yet measure hours saved in a production engineering team.
 - Pattern extraction currently targets OpenFOAM-style text. Other solvers need explicit adapters.
